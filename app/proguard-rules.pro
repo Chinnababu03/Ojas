@@ -1,0 +1,4 @@
+-keepattributes *Annotation*, InnerClasses
+-dontwarn kotlinx.serialization.**
+-keepclassmembers class app.ojas.planner.domain.model.** { *; }
+-keepclassmembers class app.ojas.planner.data.remote.** { *; }
