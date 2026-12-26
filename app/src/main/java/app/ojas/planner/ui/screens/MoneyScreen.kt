@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ojas.planner.domain.model.MoneyCategory
 import app.ojas.planner.domain.util.IndianFormat
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -150,8 +152,11 @@ fun MoneyScreen(state: OjasUiState, vm: OjasViewModel) {
             // Hero Balance & Pace Bar
             item {
                 LiquidGlassCard {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Left this month", fontSize = 12.sp, color = c.inkMuted)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.WALLET, size = 22.dp)
+                            Text("Left this month", fontSize = 12.sp, color = c.inkMuted)
+                        }
                         Text(
                             "Day $dayOfMonth / $daysInMonth",
                             fontSize = 12.sp,
@@ -216,8 +221,11 @@ fun MoneyScreen(state: OjasUiState, vm: OjasViewModel) {
             // 7-Category Split Bar
             item {
                 LiquidGlassCard {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("7-Category split", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.CATEGORY_SPEND, size = 24.dp)
+                            Text("7-Category split", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                        }
                         Text(IndianFormat.formatInr(totalOutflow), fontSize = 12.sp, color = c.inkMuted)
                     }
                     Spacer(Modifier.height(10.dp))
@@ -263,8 +271,11 @@ fun MoneyScreen(state: OjasUiState, vm: OjasViewModel) {
                             .clickable { editingGoal = !editingGoal },
                         contentPadding = PaddingValues(14.dp),
                     ) {
-                        Text("Savings target", fontSize = 11.sp, color = c.inkMuted)
-                        Spacer(Modifier.height(2.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.SAVINGS_TARGET, size = 20.dp)
+                            Text("Savings target", fontSize = 11.sp, color = c.inkMuted)
+                        }
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             IndianFormat.formatInr(allTimeSaved),
                             fontSize = 18.sp,
@@ -284,8 +295,11 @@ fun MoneyScreen(state: OjasUiState, vm: OjasViewModel) {
                         contentPadding = PaddingValues(14.dp),
                     ) {
                         val runway = if (totalOutflow > 0) allTimeSaved / totalOutflow else 0.0
-                        Text("Emergency runway", fontSize = 11.sp, color = c.inkMuted)
-                        Spacer(Modifier.height(2.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.EMERGENCY_FUND, size = 20.dp)
+                            Text("Emergency runway", fontSize = 11.sp, color = c.inkMuted)
+                        }
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             "${"%.1f".format(runway)} mo",
                             fontSize = 18.sp,
@@ -333,8 +347,11 @@ fun MoneyScreen(state: OjasUiState, vm: OjasViewModel) {
             // W1–W5 Weekly Spend Rhythm
             item {
                 LiquidGlassCard {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("W1–W5 Rhythm", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.WEEKLY_BARS, size = 24.dp)
+                            Text("W1–W5 Rhythm", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                        }
                         Text("Weekly spend", fontSize = 11.sp, color = c.inkMuted)
                     }
                     Spacer(Modifier.height(14.dp))
@@ -386,7 +403,13 @@ fun MoneyScreen(state: OjasUiState, vm: OjasViewModel) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Quick log", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(
+                                icon = if (isSaving) OjasIcon.CASHFLOW_PACE else OjasIcon.QUICK_EXPENSE,
+                                size = 24.dp,
+                            )
+                            Text("Quick log", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             SmallPillButton("Expense", highlighted = !isSaving) { isSaving = false }
                             SmallPillButton("Saving", highlighted = isSaving) { isSaving = true }
@@ -481,8 +504,11 @@ fun MoneyScreen(state: OjasUiState, vm: OjasViewModel) {
             item {
                 val totalMonthlyBills = state.bills.sumOf { it.amountInr }
                 LiquidGlassCard {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Monthly bills", fontFamily = FontFamily.Serif, fontSize = 20.sp, color = c.ink)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.PASTE_RECEIPT, size = 24.dp)
+                            Text("Monthly bills", fontFamily = FontFamily.Serif, fontSize = 20.sp, color = c.ink)
+                        }
                         Text(
                             "${paidBills.size}/${state.bills.size} paid",
                             fontSize = 12.sp,

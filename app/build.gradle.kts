@@ -15,6 +15,16 @@ val localProps = Properties().apply {
 val supabaseUrl = (localProps.getProperty("OJAS_SUPABASE_URL") ?: "").trim()
 val supabaseKey = (localProps.getProperty("OJAS_SUPABASE_PUBLISHABLE_KEY") ?: "").trim()
 
+val releaseStoreFile = (localProps.getProperty("OJAS_RELEASE_STORE_FILE") ?: System.getenv("OJAS_RELEASE_STORE_FILE") ?: "").trim()
+val releaseStorePassword = (localProps.getProperty("OJAS_RELEASE_STORE_PASSWORD") ?: System.getenv("OJAS_RELEASE_STORE_PASSWORD") ?: "").trim()
+val releaseKeyAlias = (localProps.getProperty("OJAS_RELEASE_KEY_ALIAS") ?: System.getenv("OJAS_RELEASE_KEY_ALIAS") ?: "").trim()
+val releaseKeyPassword = (localProps.getProperty("OJAS_RELEASE_KEY_PASSWORD") ?: System.getenv("OJAS_RELEASE_KEY_PASSWORD") ?: "").trim()
+val hasReleaseSigning = releaseStoreFile.isNotEmpty() &&
+    rootProject.file(releaseStoreFile).exists() &&
+    releaseStorePassword.isNotEmpty() &&
+    releaseKeyAlias.isNotEmpty() &&
+    releaseKeyPassword.isNotEmpty()
+
 android {
     namespace = "app.ojas.planner"
     compileSdk = 35
@@ -35,10 +45,28 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
+            isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

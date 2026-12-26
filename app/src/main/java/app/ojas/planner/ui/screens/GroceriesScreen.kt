@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ojas.planner.domain.model.GroceryCategory
 import app.ojas.planner.domain.util.IndianFormat
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -60,9 +62,15 @@ fun GroceriesScreen(state: OjasUiState, vm: OjasViewModel) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            Column {
-                Text("Groceries & Pantry", fontFamily = FontFamily.Serif, fontSize = 30.sp, fontWeight = FontWeight.Medium, color = c.ink)
-                Text("Auto-tracks Indian shelf-life expiry (Milk +3d · Paneer +5d · Greens +4d)", fontSize = 11.sp, color = c.inkMuted)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OjasLiquidIcon(
+                    icon = if (tab == GroceryTab.SHOPPING) OjasIcon.SHOPPING_BASKET else OjasIcon.MOVE_TO_PANTRY,
+                    size = 34.dp,
+                )
+                Column {
+                    Text("Groceries & Pantry", fontFamily = FontFamily.Serif, fontSize = 30.sp, fontWeight = FontWeight.Medium, color = c.ink)
+                    Text("Auto-tracks Indian shelf-life expiry (Milk +3d · Paneer +5d · Greens +4d)", fontSize = 11.sp, color = c.inkMuted)
+                }
             }
         }
 
@@ -124,6 +132,14 @@ fun GroceriesScreen(state: OjasUiState, vm: OjasViewModel) {
                         if (tab == GroceryTab.SHOPPING) {
                             CheckCircle(checked = g.checked)
                             Spacer(Modifier.width(10.dp))
+                        } else {
+                            val catIcon = when (g.category) {
+                                GroceryCategory.DAIRY -> OjasIcon.DAIRY_COLD
+                                GroceryCategory.VEGETABLES -> OjasIcon.FRESH_PRODUCE
+                                else -> OjasIcon.MOVE_TO_PANTRY
+                            }
+                            OjasLiquidIcon(icon = catIcon, size = 24.dp)
+                            Spacer(Modifier.width(8.dp))
                         }
                         Column(Modifier.weight(1f)) {
                             Text(

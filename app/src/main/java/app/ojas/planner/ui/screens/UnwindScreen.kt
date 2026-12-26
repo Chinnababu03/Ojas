@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -125,6 +127,8 @@ fun UnwindScreen(state: OjasUiState, @Suppress("UNUSED_PARAMETER") vm: OjasViewM
                         }
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        OjasLiquidIcon(icon = OjasIcon.ZEN_RIPPLE_POND, size = 38.dp)
+                        Spacer(Modifier.height(4.dp))
                         Text("Zen Ripple Pond", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
                         Text("Tap anywhere on the water to breathe & ripple", fontSize = 11.sp, color = c.inkMuted)
                     }
@@ -135,7 +139,10 @@ fun UnwindScreen(state: OjasUiState, @Suppress("UNUSED_PARAMETER") vm: OjasViewM
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LiquidGlassCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                    Text("Gratitude Jar", fontFamily = FontFamily.Serif, fontSize = 17.sp, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.GRATITUDE_JAR, size = 24.dp)
+                        Text("Gratitude Jar", fontFamily = FontFamily.Serif, fontSize = 17.sp, color = c.ink)
+                    }
                     Text("${savedGratitudes.size} saved notes", fontSize = 11.sp, color = c.inkMuted)
                     Spacer(Modifier.height(8.dp))
                     SmallPillButton("Shake jar", highlighted = true) {
@@ -143,7 +150,10 @@ fun UnwindScreen(state: OjasUiState, @Suppress("UNUSED_PARAMETER") vm: OjasViewM
                     }
                 }
                 LiquidGlassCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                    Text("Prompt Roulette", fontFamily = FontFamily.Serif, fontSize = 17.sp, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.PROMPT_DICE, size = 24.dp)
+                        Text("Prompt Dice", fontFamily = FontFamily.Serif, fontSize = 17.sp, color = c.ink)
+                    }
                     Text("Gentle daily prompt", fontSize = 11.sp, color = c.inkMuted)
                     Spacer(Modifier.height(8.dp))
                     SmallPillButton("Spin prompt", highlighted = false) {

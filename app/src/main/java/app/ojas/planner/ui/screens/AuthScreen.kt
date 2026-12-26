@@ -23,10 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MarkEmailRead
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
@@ -51,6 +47,8 @@ import androidx.compose.ui.unit.sp
 import app.ojas.planner.R
 import app.ojas.planner.domain.model.DayPillarStat
 import app.ojas.planner.ui.components.CairnVisual
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -153,12 +151,12 @@ fun AuthScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(16.dp))
+                                .size(56.dp)
+                                .clip(RoundedCornerShape(18.dp))
                                 .background(c.accentSoft),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(Icons.Rounded.MarkEmailRead, null, tint = c.accent, modifier = Modifier.size(24.dp))
+                            OjasLiquidIcon(icon = OjasIcon.SEALED_LETTER, size = 34.dp)
                         }
                         Text(
                             text = "Verify your email",
@@ -192,7 +190,7 @@ fun AuthScreen(
                                 label = "Display name",
                                 placeholder = "How Ojas greets you",
                                 leading = {
-                                    Icon(Icons.Rounded.Person, null, tint = c.inkMuted, modifier = Modifier.size(18.dp))
+                                    OjasLiquidIcon(icon = OjasIcon.PROFILE, size = 22.dp)
                                 },
                             )
                         }
@@ -207,7 +205,7 @@ fun AuthScreen(
                             placeholder = "you@example.com",
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             leading = {
-                                Icon(Icons.Rounded.Email, null, tint = c.inkMuted, modifier = Modifier.size(18.dp))
+                                OjasLiquidIcon(icon = OjasIcon.INBOX_TRAY, size = 22.dp)
                             },
                         )
 
@@ -222,7 +220,7 @@ fun AuthScreen(
                             visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             leading = {
-                                Icon(Icons.Rounded.Lock, null, tint = c.inkMuted, modifier = Modifier.size(18.dp))
+                                OjasLiquidIcon(icon = OjasIcon.UNLOCK_LETTER, size = 22.dp)
                             },
                             trailing = {
                                 Icon(

@@ -27,13 +27,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +49,8 @@ import app.ojas.planner.domain.model.OjasThemeId
 import app.ojas.planner.domain.model.QuietHours
 import app.ojas.planner.domain.model.SurfaceStyle
 import app.ojas.planner.notifications.OjasNotificationManager
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -119,7 +116,10 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Account & Cloud Sync", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.CLOUD_SYNC, size = 26.dp)
+                        Text("Account & Cloud Sync", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    }
                     val (badgeText, badgeColor) = when {
                         session == null -> "Offline only" to c.inkMuted
                         state.syncStatus.phase == CloudSyncPhase.SYNCED -> "Synced" to c.successFg
@@ -152,7 +152,7 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Icon(Icons.Rounded.CloudOff, null, tint = c.inkMuted, modifier = Modifier.size(20.dp))
+                        OjasLiquidIcon(icon = OjasIcon.CLOUD_SYNC, size = 28.dp, alpha = 0.72f)
                         Column(Modifier.weight(1f)) {
                             Text("Offline local mode", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
                             Text(
@@ -198,11 +198,9 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                             )
                             Text(session.email, fontSize = 11.5.sp, color = c.inkMuted)
                         }
-                        Icon(
-                            imageVector = if (state.syncStatus.phase == CloudSyncPhase.SYNCED) Icons.Rounded.CloudDone else Icons.Rounded.CloudUpload,
-                            contentDescription = null,
-                            tint = c.accent,
-                            modifier = Modifier.size(18.dp),
+                        OjasLiquidIcon(
+                            icon = if (state.syncStatus.phase == CloudSyncPhase.SYNCED) OjasIcon.CLOUD_SYNC else OjasIcon.BALANCE_SYNC,
+                            size = 24.dp,
                         )
                     }
 
@@ -222,7 +220,7 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Rounded.WarningAmber, null, tint = c.warnFg, modifier = Modifier.size(16.dp))
+                                OjasLiquidIcon(icon = OjasIcon.EXPIRY_ALERT, size = 20.dp)
                                 Text("Sync conflict detected", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.warnFg)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -288,7 +286,10 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
         // Profile
         item {
             LiquidGlassCard {
-                Text("Profile", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OjasLiquidIcon(icon = OjasIcon.PROFILE, size = 24.dp)
+                    Text("Profile", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                }
                 Spacer(Modifier.height(10.dp))
                 OjasGlassTextField(
                     value = nameDraft,
@@ -320,7 +321,10 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("7 Themes", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.SEVEN_THEMES, size = 24.dp)
+                        Text("7 Themes", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    }
                     SmallPillButton(
                         label = "Surface: ${s.surfaceStyle.label}",
                         highlighted = false,
@@ -367,13 +371,19 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Android Notifications", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
-                        Text(
-                            "Quiet Hours: ${s.quietHours.start} – ${s.quietHours.end}",
-                            fontSize = 11.5.sp,
-                            color = c.inkMuted,
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(
+                            icon = if (s.notificationsEnabled) OjasIcon.NOTIFICATIONS else OjasIcon.QUIET_MODE,
+                            size = 26.dp,
                         )
+                        Column {
+                            Text("Android Notifications", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                            Text(
+                                "Quiet Hours: ${s.quietHours.start} – ${s.quietHours.end}",
+                                fontSize = 11.5.sp,
+                                color = c.inkMuted,
+                            )
+                        }
                     }
                     OjasLiquidSwitch(
                         checked = s.notificationsEnabled,
@@ -432,7 +442,7 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(vertical = 11.dp),
                     ) {
-                        Icon(Icons.Rounded.NotificationsActive, null, tint = c.onAccent, modifier = Modifier.size(15.dp))
+                        OjasLiquidIcon(icon = OjasIcon.NOTIFICATIONS, size = 18.dp)
                         Spacer(Modifier.width(5.dp))
                         Text("Test alert", color = c.onAccent, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
                     }
@@ -495,7 +505,7 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(Icons.Rounded.Share, null, tint = c.onAccent, modifier = Modifier.size(15.dp))
+                    OjasLiquidIcon(icon = OjasIcon.SHARE_QR, size = 18.dp)
                     Spacer(Modifier.width(6.dp))
                     Text("Share Finance Ledger (CSV)", color = c.onAccent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }

@@ -1,6 +1,9 @@
 package app.ojas.planner.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -24,26 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.TrendingUp
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.CloudDone
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.CloudSync
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.ShoppingBasket
-import androidx.compose.material.icons.rounded.Spa
-import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -56,10 +40,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -197,14 +181,14 @@ private fun OjasTopBar(
     onOpenSettings: () -> Unit,
 ) {
     val c = LocalOjasColors.current
-    val (syncLabel, syncIcon, syncTint) = when {
-        !signedIn -> Triple("Local", Icons.Rounded.CloudOff, c.inkMuted)
-        syncPhase == CloudSyncPhase.SYNCING -> Triple("Syncing", Icons.Rounded.CloudSync, c.accent)
-        syncPhase == CloudSyncPhase.SYNCED -> Triple("Synced", Icons.Rounded.CloudDone, c.successFg)
-        syncPhase == CloudSyncPhase.CONFLICT -> Triple("Conflict", Icons.Rounded.WarningAmber, c.warnFg)
-        syncPhase == CloudSyncPhase.OFFLINE -> Triple("Offline", Icons.Rounded.CloudOff, c.warnFg)
-        syncPhase == CloudSyncPhase.ERROR -> Triple("Retry", Icons.Rounded.WarningAmber, c.dangerFg)
-        else -> Triple("Sync", Icons.Rounded.CloudSync, c.accent)
+    val (syncLabel, syncIcon) = when {
+        !signedIn -> "Local" to OjasIcon.CLOUD_SYNC
+        syncPhase == CloudSyncPhase.SYNCING -> "Syncing" to OjasIcon.BALANCE_SYNC
+        syncPhase == CloudSyncPhase.SYNCED -> "Synced" to OjasIcon.CLOUD_SYNC
+        syncPhase == CloudSyncPhase.CONFLICT -> "Conflict" to OjasIcon.EXPIRY_ALERT
+        syncPhase == CloudSyncPhase.OFFLINE -> "Offline" to OjasIcon.QUIET_MODE
+        syncPhase == CloudSyncPhase.ERROR -> "Retry" to OjasIcon.EXPIRY_ALERT
+        else -> "Sync" to OjasIcon.CLOUD_SYNC
     }
 
     Row(
@@ -244,16 +228,18 @@ private fun OjasTopBar(
             Row(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(
-                        Brush.verticalGradient(listOf(c.chromeGlass, c.cardGlass)),
-                    )
+                    .background(Brush.verticalGradient(listOf(c.chromeGlass, c.cardGlass)))
                     .border(1.dp, c.specularTop, CircleShape)
                     .clickable(onClick = onSyncPillTap)
-                    .padding(horizontal = 11.dp, vertical = 9.dp),
+                    .padding(horizontal = 11.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Icon(syncIcon, contentDescription = syncLabel, tint = syncTint, modifier = Modifier.size(15.dp))
+                OjasLiquidIcon(
+                    icon = syncIcon,
+                    size = 20.dp,
+                    alpha = if (signedIn) 1f else 0.7f,
+                )
                 Text(syncLabel, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
             }
             Box(
@@ -265,11 +251,9 @@ private fun OjasTopBar(
                     .clickable(onClick = onToggleDark),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = if (isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                    contentDescription = "Toggle theme",
-                    tint = c.ink,
-                    modifier = Modifier.size(18.dp),
+                OjasLiquidIcon(
+                    icon = if (isDark) OjasIcon.PEARL_LIGHT else OjasIcon.TWILIGHT_DARK,
+                    size = 24.dp,
                 )
             }
             Box(
@@ -281,12 +265,7 @@ private fun OjasTopBar(
                     .clickable(onClick = onOpenSettings),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Settings,
-                    contentDescription = "Settings",
-                    tint = c.ink,
-                    modifier = Modifier.size(18.dp),
-                )
+                OjasLiquidIcon(icon = OjasIcon.SETTINGS, size = 24.dp)
             }
         }
     }
@@ -300,10 +279,10 @@ private fun OjasFloatingTabBar(
 ) {
     val c = LocalOjasColors.current
     val tabs = listOf(
-        Triple(OjasDestination.TODAY, "Today", Icons.Rounded.Home),
-        Triple(OjasDestination.CALENDAR, "Calendar", Icons.Rounded.CalendarMonth),
-        Triple(OjasDestination.CARE, "Care", Icons.Rounded.WaterDrop),
-        Triple(OjasDestination.MONEY, "Money", Icons.Rounded.AccountBalanceWallet),
+        Triple(OjasDestination.TODAY, "Today", OjasIcon.TODAY),
+        Triple(OjasDestination.CALENDAR, "Calendar", OjasIcon.CALENDAR),
+        Triple(OjasDestination.CARE, "Care", OjasIcon.CARE),
+        Triple(OjasDestination.MONEY, "Money", OjasIcon.MONEY),
     )
     val isMoreActive = activeRoute !in tabs.map { it.first }
 
@@ -317,9 +296,9 @@ private fun OjasFloatingTabBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(14.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.14f))
+                .shadow(16.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.16f))
                 .clip(CircleShape)
-                .background(c.chromeGlass)
+                .background(Brush.verticalGradient(listOf(c.chromeGlass, c.cardGlass)))
                 .border(1.dp, c.specularTop, CircleShape)
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceAround,
@@ -335,7 +314,7 @@ private fun OjasFloatingTabBar(
             }
             TabItem(
                 label = "More",
-                icon = Icons.Rounded.GridView,
+                icon = OjasIcon.MORE_HUB,
                 active = isMoreActive,
                 onClick = onOpenMore,
             )
@@ -346,25 +325,31 @@ private fun OjasFloatingTabBar(
 @Composable
 private fun TabItem(
     label: String,
-    icon: ImageVector,
+    icon: OjasIcon,
     active: Boolean,
     onClick: () -> Unit,
 ) {
     val c = LocalOjasColors.current
+    val scale by animateFloatAsState(
+        targetValue = if (active) 1.08f else 0.96f,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium),
+        label = "tabIconScale",
+    )
+
     Column(
         modifier = Modifier
             .clip(CircleShape)
             .background(if (active) c.accentSoft else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 11.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = if (active) c.accent else c.inkMuted,
-            modifier = Modifier.size(20.dp),
+        OjasLiquidIcon(
+            icon = icon,
+            size = 24.dp,
+            alpha = if (active) 1f else 0.72f,
+            modifier = Modifier.scale(scale),
         )
         Text(
             text = label,
@@ -379,12 +364,12 @@ private fun TabItem(
 private fun MoreHubGrid(onPick: (OjasDestination) -> Unit) {
     val c = LocalOjasColors.current
     val items = listOf(
-        Triple(OjasDestination.WELLNESS, "Wellness" to "8-axis wheel, sleep & audit", Icons.Rounded.Favorite),
-        Triple(OjasDestination.NOTEBOOK, "Notebook" to "Letters, moments, wishes & notes", Icons.Rounded.AutoStories),
-        Triple(OjasDestination.GROCERIES, "Groceries" to "Shopping, pantry & expiry", Icons.Rounded.ShoppingBasket),
-        Triple(OjasDestination.GROWTH, "Growth & Trips" to "Rhythm heatmap & journeys", Icons.AutoMirrored.Rounded.TrendingUp),
-        Triple(OjasDestination.UNWIND, "Unwind" to "Zen pond, jar & mood weather", Icons.Rounded.Spa),
-        Triple(OjasDestination.SETTINGS, "Settings" to "7 themes, sync & Android alerts", Icons.Rounded.Settings),
+        Triple(OjasDestination.WELLNESS, "Wellness" to "8-axis wheel, sleep & audit", OjasIcon.LIFE_BALANCE),
+        Triple(OjasDestination.NOTEBOOK, "Notebook" to "Letters, moments, wishes & notes", OjasIcon.SEALED_LETTER),
+        Triple(OjasDestination.GROCERIES, "Groceries" to "Shopping, pantry & expiry", OjasIcon.SHOPPING_BASKET),
+        Triple(OjasDestination.GROWTH, "Growth & Trips" to "Rhythm heatmap & journeys", OjasIcon.CALM_FOREST),
+        Triple(OjasDestination.UNWIND, "Unwind" to "Zen pond, jar & mood weather", OjasIcon.ZEN_RIPPLE_POND),
+        Triple(OjasDestination.SETTINGS, "Settings" to "7 themes, sync & Android alerts", OjasIcon.SETTINGS),
     )
 
     Column(
@@ -416,14 +401,15 @@ private fun MoreHubGrid(onPick: (OjasDestination) -> Unit) {
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(c.accentSoft),
+                                .size(42.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(c.insetWell)
+                                .border(1.dp, c.specularTop.copy(alpha = 0.6f), RoundedCornerShape(14.dp)),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(icon, contentDescription = pair.first, tint = c.accent, modifier = Modifier.size(18.dp))
+                            OjasLiquidIcon(icon = icon, size = 28.dp)
                         }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(9.dp))
                         Text(pair.first, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
                         Text(pair.second, fontSize = 11.sp, color = c.inkMuted, lineHeight = 14.sp)
                     }

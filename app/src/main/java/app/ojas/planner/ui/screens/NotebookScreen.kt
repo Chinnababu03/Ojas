@@ -20,9 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MailOutline
-import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ojas.planner.domain.model.WishStatus
 import app.ojas.planner.domain.util.IndianFormat
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -111,8 +110,13 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
             NotebookSection.LETTERS -> {
                 item {
                     LiquidGlassCard {
-                        Text("Seal a future-self letter", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
-                        Text("Body stays locked until the unlock date.", fontSize = 11.sp, color = c.inkMuted)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.SEALED_LETTER, size = 26.dp)
+                            Column {
+                                Text("Seal a future-self letter", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                                Text("Body stays locked until the unlock date.", fontSize = 11.sp, color = c.inkMuted)
+                            }
+                        }
                         Spacer(Modifier.height(8.dp))
                         OjasGlassTextField(value = letterTitle, onValueChange = { letterTitle = it }, placeholder = "e.g. Me, at the end of 2027")
                         Spacer(Modifier.height(6.dp))
@@ -130,7 +134,7 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Icon(Icons.Rounded.MailOutline, null, tint = c.onAccent, modifier = Modifier.size(16.dp))
+                            OjasLiquidIcon(icon = OjasIcon.SEALED_LETTER, size = 20.dp)
                             Spacer(Modifier.width(6.dp))
                             Text("Seal letter", color = c.onAccent, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
                         }
@@ -169,7 +173,7 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Icon(Icons.Rounded.Lock, null, tint = c.accent, modifier = Modifier.size(16.dp))
+                                    OjasLiquidIcon(icon = OjasIcon.UNLOCK_LETTER, size = 22.dp)
                                     Text("Unlocks ${IndianFormat.formatDdMmYyyy(letter.unlockDate)} · Sealed safely", fontSize = 12.sp, color = c.inkMuted)
                                 }
                             } else {
@@ -189,8 +193,13 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
             NotebookSection.MOMENTS -> {
                 item {
                     LiquidGlassCard {
-                        Text("Capture a photo moment", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
-                        Text("Images save as separate private JPEG files — zero storage permission needed.", fontSize = 11.sp, color = c.inkMuted)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.PHOTO_MOMENTS, size = 26.dp)
+                            Column {
+                                Text("Capture a photo moment", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                                Text("Images save as separate private JPEG files — zero storage permission needed.", fontSize = 11.sp, color = c.inkMuted)
+                            }
+                        }
                         Spacer(Modifier.height(8.dp))
                         OjasGlassTextField(
                             value = momentCaption,
@@ -204,7 +213,7 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Icon(Icons.Rounded.PhotoLibrary, null, tint = c.onAccent, modifier = Modifier.size(16.dp))
+                            OjasLiquidIcon(icon = OjasIcon.PHOTO_MOMENTS, size = 20.dp)
                             Spacer(Modifier.width(6.dp))
                             Text("Pick photo & save locally", color = c.onAccent, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
                         }
@@ -241,7 +250,10 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
             NotebookSection.WISHES -> {
                 item {
                     LiquidGlassCard {
-                        Text("Add a someday wish", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.WISHES_GOALS, size = 24.dp)
+                            Text("Add a someday wish", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                        }
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             OjasGlassTextField(
@@ -289,7 +301,10 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
             NotebookSection.NOTES -> {
                 item {
                     LiquidGlassCard {
-                        Text("Quick note", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.MORNING_PLAN, size = 24.dp)
+                            Text("Quick note", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                        }
                         Spacer(Modifier.height(8.dp))
                         OjasGlassTextField(value = noteTitle, onValueChange = { noteTitle = it }, placeholder = "Title")
                         Spacer(Modifier.height(6.dp))

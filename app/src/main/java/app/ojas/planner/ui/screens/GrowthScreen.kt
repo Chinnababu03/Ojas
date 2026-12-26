@@ -31,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ojas.planner.domain.util.IndianFormat
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -78,8 +80,11 @@ fun GrowthScreen(state: OjasUiState, vm: OjasViewModel) {
         if (tab == GrowthTab.HUB) {
             item {
                 LiquidGlassCard {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("16-Week Rhythm", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.YEARS_AGO, size = 24.dp)
+                            Text("16-Week Rhythm", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                        }
                         Text("$activeDays calm days", fontSize = 12.sp, color = c.successFg)
                     }
                     Spacer(Modifier.height(10.dp))
@@ -114,12 +119,18 @@ fun GrowthScreen(state: OjasUiState, vm: OjasViewModel) {
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     LiquidGlassCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                        Text("Best Streak", fontSize = 11.sp, color = c.inkMuted)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.WISHES_GOALS, size = 20.dp)
+                            Text("Best Streak", fontSize = 11.sp, color = c.inkMuted)
+                        }
                         Text("${bestStreak}d", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = c.accent)
                         Text("Quiet momentum", fontSize = 11.sp, color = c.inkMuted)
                     }
                     LiquidGlassCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                        Text("Calm Focus", fontSize = 11.sp, color = c.inkMuted)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.CALM_FOREST, size = 20.dp)
+                            Text("Calm Focus", fontSize = 11.sp, color = c.inkMuted)
+                        }
                         Text("${totalFocusMin}m", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = c.successFg)
                         Text("Deep work logged", fontSize = 11.sp, color = c.inkMuted)
                     }
@@ -128,7 +139,10 @@ fun GrowthScreen(state: OjasUiState, vm: OjasViewModel) {
         } else {
             item {
                 LiquidGlassCard {
-                    Text("Plan a trip", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.TRIPS_PACKING, size = 26.dp)
+                        Text("Plan a trip", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    }
                     Spacer(Modifier.height(8.dp))
                     OjasGlassTextField(value = tripTitle, onValueChange = { tripTitle = it }, placeholder = "Trip name (e.g. Coorg Escape)")
                     Spacer(Modifier.height(6.dp))

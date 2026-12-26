@@ -1,9 +1,7 @@
 package app.ojas.planner.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -29,8 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -38,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ojas.planner.domain.model.CareGroup
 import app.ojas.planner.domain.util.IndianFormat
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -90,15 +87,15 @@ fun CareScreen(state: OjasUiState, vm: OjasViewModel) {
             CareGroup.entries.forEach { group ->
                 item {
                     val steps = state.careSteps.filter { it.group == group }
-                    val dotColor = when (group) {
-                        CareGroup.MORNING -> Color(0xFFD97757)
-                        CareGroup.NIGHT -> Color(0xFF7C6FC4)
-                        CareGroup.HAIR -> Color(0xFF516D40)
+                    val groupIcon = when (group) {
+                        CareGroup.MORNING -> OjasIcon.MORNING_SKIN
+                        CareGroup.NIGHT -> OjasIcon.NIGHT_SERUM
+                        CareGroup.HAIR -> OjasIcon.HAIR_SCALP
                     }
                     LiquidGlassCard {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Box(Modifier.size(9.dp).clip(CircleShape).background(dotColor))
+                                OjasLiquidIcon(icon = groupIcon, size = 26.dp)
                                 Text(group.label, fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
                             }
                             Text("${steps.count { it.completedDate == today }}/${steps.size}", fontSize = 12.sp, color = c.inkMuted)
@@ -166,7 +163,10 @@ fun CareScreen(state: OjasUiState, vm: OjasViewModel) {
         } else {
             item {
                 LiquidGlassCard {
-                    Text("Add product or medicine", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.MEDICINE_PILL, size = 26.dp)
+                        Text("Add product or medicine", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("Skincare", "Haircare", "Supplement", "Medicine").forEach { cat ->
@@ -220,18 +220,27 @@ fun CareScreen(state: OjasUiState, vm: OjasViewModel) {
                 item {
                     LiquidGlassCard {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(prod.category, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = c.accent)
-                                Text(prod.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
-                                if (prod.expiryDate.isNotBlank()) {
-                                    Text("Exp ${IndianFormat.formatDdMmYyyy(prod.expiryDate)}", fontSize = 11.sp, color = c.inkMuted)
+                            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                val pIcon = when (prod.category) {
+                                    "Skincare" -> OjasIcon.MORNING_SKIN
+                                    "Haircare" -> OjasIcon.HAIR_SCALP
+                                    "Medicine", "Supplement" -> OjasIcon.MEDICINE_PILL
+                                    else -> OjasIcon.DOSE_LOGGED
                                 }
-                                prod.stockCount?.let { stock ->
-                                    Text(
-                                        "$stock left in stock",
-                                        fontSize = 11.sp,
-                                        color = if (stock <= prod.refillThreshold) c.warnFg else c.inkMuted,
-                                    )
+                                OjasLiquidIcon(icon = pIcon, size = 28.dp)
+                                Column(Modifier.weight(1f)) {
+                                    Text(prod.category, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = c.accent)
+                                    Text(prod.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
+                                    if (prod.expiryDate.isNotBlank()) {
+                                        Text("Exp ${IndianFormat.formatDdMmYyyy(prod.expiryDate)}", fontSize = 11.sp, color = c.inkMuted)
+                                    }
+                                    prod.stockCount?.let { stock ->
+                                        Text(
+                                            "$stock left in stock",
+                                            fontSize = 11.sp,
+                                            color = if (stock <= prod.refillThreshold) c.warnFg else c.inkMuted,
+                                        )
+                                    }
                                 }
                             }
                             IconButton(onClick = { vm.deleteCareProduct(prod.id) }) {

@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import app.ojas.planner.domain.model.LifeWheelArea
 import app.ojas.planner.domain.model.PriorityTier
 import app.ojas.planner.ui.components.LifeBalanceWheelCanvas
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -90,7 +92,10 @@ fun WellnessScreen(state: OjasUiState, vm: OjasViewModel) {
             item {
                 LiquidGlassCard {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Overall Balance", fontSize = 13.sp, color = c.inkMuted)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.LIFE_BALANCE, size = 24.dp)
+                            Text("Overall Balance", fontSize = 13.sp, color = c.inkMuted)
+                        }
                         if (previous != null) {
                             SmallPillButton("Compare prev", highlighted = comparePrev) { comparePrev = !comparePrev }
                         }
@@ -141,7 +146,10 @@ fun WellnessScreen(state: OjasUiState, vm: OjasViewModel) {
         } else {
             item {
                 LiquidGlassCard {
-                    Text("Guided Life Audit · Three to work on", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.BREATH_ORB, size = 26.dp)
+                        Text("Guided Life Audit · Three to work on", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    }
                     Text("Your 3 quietest areas right now — convert any into a Today Top 3 priority.", fontSize = 12.sp, color = c.inkMuted)
                     Spacer(Modifier.height(10.dp))
                     lowestThree.forEach { area ->
@@ -169,7 +177,10 @@ fun WellnessScreen(state: OjasUiState, vm: OjasViewModel) {
 
             item {
                 LiquidGlassCard {
-                    Text("Sleep rhythm", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.SLEEP_MOON, size = 26.dp)
+                        Text("Sleep rhythm", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    }
                     Text("Last night: ${"%.1f".format(sleepDraft)} hrs", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.accent)
                     Slider(
                         value = sleepDraft,

@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ojas.planner.domain.model.PriorityTier
 import app.ojas.planner.domain.util.IndianFormat
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
@@ -173,13 +175,18 @@ fun CalendarScreen(state: OjasUiState, vm: OjasViewModel) {
 
                 item {
                     LiquidGlassCard {
-                        Text(
-                            IndianFormat.formatDdMmYyyy(selectedDate),
-                            fontFamily = FontFamily.Serif,
-                            fontSize = 19.sp,
-                            color = c.ink,
-                        )
-                        Text("${dayEvents.size} events scheduled", fontSize = 11.sp, color = c.inkMuted)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.EVENT_PIN, size = 24.dp)
+                            Column {
+                                Text(
+                                    IndianFormat.formatDdMmYyyy(selectedDate),
+                                    fontFamily = FontFamily.Serif,
+                                    fontSize = 19.sp,
+                                    color = c.ink,
+                                )
+                                Text("${dayEvents.size} events scheduled", fontSize = 11.sp, color = c.inkMuted)
+                            }
+                        }
                         Spacer(Modifier.height(10.dp))
                         dayEvents.forEach { ev ->
                             Row(
@@ -291,8 +298,13 @@ fun CalendarScreen(state: OjasUiState, vm: OjasViewModel) {
                     val top3 = state.priorityTasks.filter { it.date == selectedDate && it.tier == PriorityTier.TOP3 }
                     val sch = state.schedule.filter { it.date == selectedDate }
                     LiquidGlassCard {
-                        Text("Ojas · Morning Plan Sheet", fontSize = 11.sp, color = c.accent, fontWeight = FontWeight.SemiBold)
-                        Text(IndianFormat.formatDdMmYyyy(selectedDate), fontFamily = FontFamily.Serif, fontSize = 24.sp, color = c.ink)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OjasLiquidIcon(icon = OjasIcon.MORNING_PLAN, size = 26.dp)
+                            Column {
+                                Text("Ojas · Morning Plan Sheet", fontSize = 11.sp, color = c.accent, fontWeight = FontWeight.SemiBold)
+                                Text(IndianFormat.formatDdMmYyyy(selectedDate), fontFamily = FontFamily.Serif, fontSize = 24.sp, color = c.ink)
+                            }
+                        }
                         Spacer(Modifier.height(6.dp))
                         Text("“${state.settings.dailyIntention}”", fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = 13.sp, color = c.inkMuted)
                         Spacer(Modifier.height(12.dp))

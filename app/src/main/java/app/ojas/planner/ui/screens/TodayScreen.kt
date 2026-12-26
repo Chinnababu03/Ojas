@@ -54,6 +54,8 @@ import app.ojas.planner.domain.model.PriorityTier
 import app.ojas.planner.domain.util.IndianFormat
 import app.ojas.planner.ui.components.CairnVisual
 import app.ojas.planner.ui.components.OjasDestination
+import app.ojas.planner.ui.components.OjasIcon
+import app.ojas.planner.ui.components.OjasLiquidIcon
 import app.ojas.planner.ui.components.WaterGlassVisual
 import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
@@ -255,7 +257,10 @@ fun TodayScreen(
         item {
             LiquidGlassCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Priority tiers", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.MUST_DO, size = 24.dp)
+                        Text("Priority tiers", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    }
                     Text("${top3.size}/3 Top", fontSize = 11.sp, color = c.inkMuted)
                 }
                 Spacer(Modifier.height(8.dp))
@@ -335,8 +340,11 @@ fun TodayScreen(
         // Day Schedule
         item {
             LiquidGlassCard {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Day schedule", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.MORNING_PLAN, size = 24.dp)
+                        Text("Day schedule", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    }
                     Text("${daySchedule.count { it.completed }}/${daySchedule.size}", fontSize = 12.sp, color = c.inkMuted)
                 }
                 Spacer(Modifier.height(8.dp))
@@ -404,9 +412,12 @@ fun TodayScreen(
         item {
             LiquidGlassCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column {
-                        Text("Focus timer", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
-                        Text("${checkIn.focusMinutes} min logged today", fontSize = 12.sp, color = c.inkMuted)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.FOCUS_TIMER, size = 30.dp)
+                        Column {
+                            Text("Focus timer", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                            Text("${checkIn.focusMinutes} min logged today", fontSize = 12.sp, color = c.inkMuted)
+                        }
                     }
                     val mm = "%02d".format(focusSecondsLeft / 60)
                     val ss = "%02d".format(focusSecondsLeft % 60)
@@ -453,7 +464,10 @@ fun TodayScreen(
                             fillRatio = checkIn.hydrationGlasses.toFloat() / state.settings.hydrationTarget.coerceAtLeast(1),
                         )
                         Column {
-                            Text("Hydration", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OjasLiquidIcon(icon = OjasIcon.HYDRATION, size = 20.dp)
+                                Text("Hydration", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                            }
                             Text(
                                 "${checkIn.hydrationGlasses} / ${state.settings.hydrationTarget} glasses",
                                 fontSize = 15.sp,
@@ -499,7 +513,10 @@ fun TodayScreen(
         // Mood & Energy Card
         item {
             LiquidGlassCard {
-                Text("Mood & energy", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OjasLiquidIcon(icon = OjasIcon.MOOD_CHECK, size = 24.dp)
+                    Text("Mood & energy", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                }
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MoodOption.entries.forEach { m ->
@@ -546,7 +563,10 @@ fun TodayScreen(
         // Habits & Reminders
         item {
             LiquidGlassCard {
-                Text("Habits", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OjasLiquidIcon(icon = OjasIcon.RECURRING, size = 24.dp)
+                    Text("Habits", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                }
                 Spacer(Modifier.height(8.dp))
                 state.habits.forEach { h ->
                     val done = h.lastCompletedDate == selectedDate
@@ -587,7 +607,10 @@ fun TodayScreen(
                 }
 
                 Spacer(Modifier.height(14.dp))
-                Text("Reminders", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OjasLiquidIcon(icon = OjasIcon.NOTIFICATIONS, size = 22.dp)
+                    Text("Reminders", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                }
                 Spacer(Modifier.height(6.dp))
                 state.reminders.forEach { r ->
                     Row(
@@ -631,8 +654,13 @@ fun TodayScreen(
         // Three Good Things Evening Check-In
         item {
             LiquidGlassCard {
-                Text("Three good things", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
-                Text("Evening wind-down reflection", fontSize = 11.sp, color = c.inkMuted)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OjasLiquidIcon(icon = OjasIcon.GRATITUDE_JAR, size = 26.dp)
+                    Column {
+                        Text("Three good things", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                        Text("Evening wind-down reflection", fontSize = 11.sp, color = c.inkMuted)
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 OjasGlassTextField(value = g1, onValueChange = { g1 = it }, placeholder = "1. A warm moment…")
                 Spacer(Modifier.height(6.dp))
