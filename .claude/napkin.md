@@ -7,19 +7,17 @@
 - Each item includes date + "Do instead".
 
 ## Execution & Validation (Highest Priority)
-1. **[2026-12-26] JDK 17 + Gradle 8.9 + AGP 8.7.3 + Kotlin 2.0.21**
-   Do instead: keep `compileOptions` and `jvmTarget` at Java 17 so `.\gradlew.bat testDebugUnitTest assembleDebug` runs natively with the machine's JDK 17.
-2. **[2026-12-26] Zero Capacitor / Zero WebView architecture**
-   Do instead: build 100% native Kotlin + Jetpack Compose with Room SQLite (`ojas_local.db`) for structured records and `LocalImageStore` (`filesDir/moments/*.jpg`) for separate photo files.
-3. **[2026-12-26] Kotlin nested block comments trap (`/*` inside KDoc)**
-   Do instead: never write `/auth/v1/*` inside `/** ... */` KDoc blocks (Kotlin nests `/*` comments); write `/auth/v1/` instead.
+1. **[2026-12-30] Room v1 → v2 lossless migrations**
+   Do instead: always add an explicit `Migration` (e.g. `OjasDatabase.MIGRATION_1_2`) when adding tables or columns so live phone installs preserve user data across upgrades.
+2. **[2026-12-30] Edge-to-edge IME keyboard overlap prevention**
+   Do instead: always apply `.imePadding()` on the root `Scaffold` content area AND hide the floating bottom tab bar when `WindowInsets.ime.getBottom(density) > 0`.
+3. **[2026-12-26] JDK 17 + R8 Release ProGuard rules**
+   Do instead: keep `com.google.errorprone.annotations.**` `-dontwarn` (for Tink in `security-crypto`), keep `kotlinx.serialization` DTOs & `OjasDigestWorker`, and verify with `.\gradlew.bat testReleaseUnitTest assembleRelease`.
 
 ## Domain, UI & Security Guardrails
-1. **[2026-12-26] Hybrid Offline + Online Auth on isolated `ojas` schema (Zero Clerk, Zero `sanctuary`)**
-   Do instead: use custom frosted Login & Register (`AuthScreen`) against native Supabase Auth + isolated `ojas` Postgres schema (`20261226000000_init_ojas.sql`) + private `ojas-moments` bucket, while allowing instant offline Guest mode. Never depend on Clerk or touch `sanctuary`.
-2. **[2026-12-26] Pure iOS Liquid Glass controls everywhere**
-   Do instead: use `OjasAmbientCanvas`, `LiquidGlassCard`, `OjasGlassTextField`, `OjasGlassButton`, `OjasLiquidSwitch`, and `OjasSegmentedPill` across every screen — never default boxy Material `OutlinedTextField`, `Button`, or `Switch`.
+1. **[2026-12-30] Day & Night themes only + Living IST Backdrop**
+   Do instead: keep Settings streamlined to **Day (Pearl)** and **Night (Twilight)** while offering selectable IST-reactive animated Hero backdrops on Today.
+2. **[2026-12-30] Isolated `ojas` schema + `ojas.get_finora_kpis(p_range)`**
+   Do instead: never modify `public` or touch `sanctuary`. Read Finora KPIs strictly via `SECURITY DEFINER` RPC `ojas.get_finora_kpis` scoped to `(SELECT auth.uid())`, auto-sync user snapshots with 2.5s debounce, and cache Finora KPIs locally for offline display.
 3. **[2026-12-26] OWASP MASVS Android hardening**
-   Do instead: keep `android:allowBackup="false"`, `android:usesCleartextTraffic="false"`, least-privilege permissions (`INTERNET`, `POST_NOTIFICATIONS`, `VIBRATE`), Android Keystore AES-256-GCM `EncryptedSharedPreferences` with fail-closed recovery (no plaintext fallback), UUID + relative filename sanitization, and CSV formula neutralization.
-4. **[2026-12-26] Indian locale (`en-IN`, `₹ INR`, `DD/MM/YYYY`, Monday-first week)**
-   Do instead: format currency exclusively via `IndianFormat.formatInr()` and dates via `IndianFormat.formatDdMmYyyy()`.
+   Do instead: keep `allowBackup="false"`, `usesCleartextTraffic="false"`, least-privilege permissions (`INTERNET`, `POST_NOTIFICATIONS`, `ACTIVITY_RECOGNITION`, `VIBRATE`), Android Keystore AES-256-GCM encrypted sessions (fail-closed reset, no plaintext fallback), and CSV formula neutralization.

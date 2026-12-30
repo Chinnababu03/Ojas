@@ -73,7 +73,6 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
     var quietEnd by remember(s.quietHours.end) { mutableStateOf(s.quietHours.end) }
     var notifFeedback by remember { mutableStateOf<String?>(null) }
 
-    // Safe Android 13+ runtime permission contract (3-state flow)
     val notifPermLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
@@ -94,21 +93,21 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
         item {
             Column {
                 Text(
-                    "Settings & Themes",
+                    "Settings",
                     fontFamily = FontFamily.Serif,
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Medium,
                     color = c.ink,
                 )
                 Text(
-                    "7 Liquid Glass themes, cloud sync & Android notifications",
+                    "Day & Night appearance, cloud auto-sync & notifications",
                     fontSize = 12.sp,
                     color = c.inkMuted,
                 )
             }
         }
 
-        // Account & Hybrid Online/Offline Cloud Sync
+        // Account & Auto Cloud Sync
         item {
             LiquidGlassCard {
                 Row(
@@ -122,12 +121,12 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                     }
                     val (badgeText, badgeColor) = when {
                         session == null -> "Offline only" to c.inkMuted
-                        state.syncStatus.phase == CloudSyncPhase.SYNCED -> "Synced" to c.successFg
+                        state.syncStatus.phase == CloudSyncPhase.SYNCED -> "Auto-synced" to c.successFg
                         state.syncStatus.phase == CloudSyncPhase.SYNCING -> "Syncing…" to c.accent
                         state.syncStatus.phase == CloudSyncPhase.CONFLICT -> "Conflict" to c.warnFg
                         state.syncStatus.phase == CloudSyncPhase.OFFLINE -> "Offline" to c.warnFg
                         state.syncStatus.phase == CloudSyncPhase.ERROR -> "Attention" to c.dangerFg
-                        else -> "Ready" to c.accent
+                        else -> "Connected" to c.accent
                     }
                     Box(
                         modifier = Modifier
@@ -154,9 +153,9 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                     ) {
                         OjasLiquidIcon(icon = OjasIcon.CLOUD_SYNC, size = 28.dp, alpha = 0.72f)
                         Column(Modifier.weight(1f)) {
-                            Text("Offline local mode", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
+                            Text("Local device storage", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
                             Text(
-                                "All data stays privately on this phone. Sign in anytime to sync across devices with your isolated Ojas cloud.",
+                                "Sign in to auto-sync every module to your cloud database and pull live Finora KPIs.",
                                 fontSize = 11.5.sp,
                                 color = c.inkMuted,
                             )
@@ -204,10 +203,12 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                         )
                     }
 
-                    state.syncStatus.message?.let { msg ->
-                        Spacer(Modifier.height(8.dp))
-                        Text(msg, fontSize = 11.5.sp, color = c.inkMuted)
-                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = state.syncStatus.message ?: "Every edit saves locally and auto-syncs to your cloud database.",
+                        fontSize = 11.5.sp,
+                        color = c.inkMuted,
+                    )
 
                     if (state.syncStatus.phase == CloudSyncPhase.CONFLICT) {
                         Spacer(Modifier.height(10.dp))
@@ -283,6 +284,65 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
             }
         }
 
+        // Day & Night Theme Selector (ONLY 2 Themes)
+        item {
+            LiquidGlassCard {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(
+                            icon = if (s.theme.isDark) OjasIcon.TWILIGHT_DARK else OjasIcon.PEARL_LIGHT,
+                            size = 24.dp,
+                        )
+                        Text("Appearance", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                    }
+                    SmallPillButton(
+                        label = s.surfaceStyle.label,
+                        highlighted = false,
+                        onClick = {
+                            vm.setSurface(if (s.surfaceStyle == SurfaceStyle.FROST) SurfaceStyle.PAPER else SurfaceStyle.FROST)
+                        },
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    listOf(
+                        Triple(OjasThemeId.PEARL, "Day", OjasIcon.PEARL_LIGHT),
+                        Triple(OjasThemeId.TWILIGHT, "Night", OjasIcon.TWILIGHT_DARK),
+                    ).forEach { (themeId, title, icon) ->
+                        val pal = paletteFor(themeId)
+                        val active = s.theme == themeId
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(pal.cardPaper)
+                                .border(
+                                    width = if (active) 2.dp else 1.dp,
+                                    color = if (active) pal.accent else c.border,
+                                    shape = RoundedCornerShape(20.dp),
+                                )
+                                .clickable { vm.setTheme(themeId) }
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            OjasLiquidIcon(icon = icon, size = 30.dp)
+                            Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = pal.ink)
+                            Text(
+                                if (themeId == OjasThemeId.PEARL) "Pearl Frost" else "Twilight Frost",
+                                fontSize = 11.sp,
+                                color = pal.inkMuted,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         // Profile
         item {
             LiquidGlassCard {
@@ -310,56 +370,6 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                     label = "Daily intention",
                     placeholder = "Take a breath. Today is yours to shape, gently.",
                 )
-            }
-        }
-
-        // 7 Liquid Glass Themes + Frost/Paper Surface Toggle
-        item {
-            LiquidGlassCard {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OjasLiquidIcon(icon = OjasIcon.SEVEN_THEMES, size = 24.dp)
-                        Text("7 Themes", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
-                    }
-                    SmallPillButton(
-                        label = "Surface: ${s.surfaceStyle.label}",
-                        highlighted = false,
-                        onClick = {
-                            vm.setSurface(if (s.surfaceStyle == SurfaceStyle.FROST) SurfaceStyle.PAPER else SurfaceStyle.FROST)
-                        },
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                OjasThemeId.entries.chunked(2).forEach { pair ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        pair.forEach { themeId ->
-                            val pal = paletteFor(themeId)
-                            val active = s.theme == themeId
-                            Row(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(CircleShape)
-                                    .background(pal.cardPaper)
-                                    .border(
-                                        width = if (active) 2.dp else 1.dp,
-                                        color = if (active) pal.accent else c.border,
-                                        shape = CircleShape,
-                                    )
-                                    .clickable { vm.setTheme(themeId) }
-                                    .padding(horizontal = 12.dp, vertical = 11.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(themeId.displayName, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = pal.ink)
-                                Box(Modifier.size(12.dp).clip(CircleShape).background(pal.accent))
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -404,7 +414,6 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
 
                 Spacer(Modifier.height(10.dp))
 
-                // Quiet Hours editor
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
                     OjasGlassTextField(
                         value = quietStart,
@@ -481,15 +490,14 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
             }
         }
 
-        // Local Data & Safe CSV Share
+        // Export Data
         item {
             LiquidGlassCard {
-                Text("Storage & Export", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
+                Text("Export", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Structured data lives locally in Room SQLite (`ojas_local.db`) and photos stay in separate private files (`files/moments/`). Signed-in accounts sync privately to your isolated `ojas` cloud schema.",
+                    "Share a spreadsheet-safe CSV copy of your logged entries anytime.",
                     fontSize = 11.5.sp,
-                    lineHeight = 17.sp,
                     color = c.inkMuted,
                 )
                 Spacer(Modifier.height(12.dp))
@@ -498,7 +506,7 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                         val csv = vm.buildFinanceCsv()
                         val share = Intent(Intent.ACTION_SEND).apply {
                             type = "text/csv"
-                            putExtra(Intent.EXTRA_SUBJECT, "Ojas Finance Export")
+                            putExtra(Intent.EXTRA_SUBJECT, "Ojas Export")
                             putExtra(Intent.EXTRA_TEXT, csv)
                         }
                         context.startActivity(Intent.createChooser(share, "Share Ojas CSV"))
@@ -507,7 +515,7 @@ fun SettingsScreen(state: OjasUiState, vm: OjasViewModel) {
                 ) {
                     OjasLiquidIcon(icon = OjasIcon.SHARE_QR, size = 18.dp)
                     Spacer(Modifier.width(6.dp))
-                    Text("Share Finance Ledger (CSV)", color = c.onAccent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Share Finance CSV", color = c.onAccent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

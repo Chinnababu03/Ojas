@@ -1,5 +1,7 @@
 package app.ojas.planner.data.remote
 
+import app.ojas.planner.domain.model.FinoraKpiReport
+import app.ojas.planner.domain.model.MoneyRangeFilter
 import app.ojas.planner.domain.util.IndianFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -9,6 +11,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -243,6 +246,43 @@ class OjasCloudClient(
             CloudPullOutcome.Found(parsed, updatedAt)
         }.getOrElse {
             CloudPullOutcome.Error("Offline — unable to reach cloud backup.")
+        }
+    }
+
+    suspend fun fetchFinoraKpis(
+        session: OjasAuthSession,
+        range: MoneyRangeFilter,
+    ): Result<FinoraKpiReport> = withContext(Dispatchers.IO) {
+        if (!isConfigured) return@withContext Result.failure(IllegalStateException("Cloud server is not configured."))
+        runCatching {
+            val rpcPayload = buildJsonObject {
+                put("p_range", range.rpcKey)
+            }
+            val (code, body) = postJson(
+                "$cleanBase/rest/v1/rpc/get_finora_kpis",
+                rpcPayload.toString(),
+                bearer = session.accessToken,
+                schema = "ojas",
+            )
+            if (code !in 200..299) {
+                error(extractError(body, "Finora sync failed (HTTP $code). Run the latest `ojas` SQL migration."))
+            }
+            val obj = json.parseToJsonElement(body).jsonObject
+            FinoraKpiReport(
+                linked = obj["linked"]?.jsonPrimitive?.booleanOrNull ?: false,
+                range = obj["range"]?.jsonPrimitive?.contentOrNull ?: range.rpcKey,
+                netWorthInr = obj["netWorth"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                assetsInr = obj["assets"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                liabilitiesInr = obj["liabilities"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                incomeInr = obj["income"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                totalExpenseInr = obj["totalExpense"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                savingsInr = obj["savings"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                savingsRatePct = obj["savingsRatePct"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                creditSpendsInr = obj["creditSpends"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                creditLimitInr = obj["creditLimit"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                creditUtilizationPct = obj["creditUtilizationPct"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                syncedAtIso = Instant.now().toString(),
+            )
         }
     }
 

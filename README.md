@@ -1,59 +1,41 @@
 # Ojas — Native Android Life Planner (Kotlin + Jetpack Compose)
 
-A 100% standalone pure native Android personal life planner crafted in an **iOS 18 / iOS 26 Liquid Glass ("frost glass")** aesthetic — zero WebView, zero Capacitor, and completely independent of any web codebase or legacy database schema. Configured for **India (`en-IN`, `₹ INR` lakh/crore grouping, `DD/MM/YYYY`, Monday-first weeks, 12h AM/PM)** and starts completely clean with zero demo data.
+A 100% standalone pure native Android personal life planner crafted in an **iOS 18 / iOS 26 Liquid Glass ("frost glass")** aesthetic — zero WebView, zero Capacitor, configured for **India (`en-IN`, `₹ INR` lakh/crore grouping, `DD/MM/YYYY`, Monday-first weeks, 12h AM/PM, IST)** and starts completely clean with zero demo data.
 
-## Highlights
+## Highlights (v2)
 
-- **Pure Native Android + iOS Liquid Glass UI:** Kotlin 2.0 + Jetpack Compose + custom multi-stop frosted glass surfaces (`OjasAmbientCanvas` with Android 12+ GPU blur orbs, `LiquidGlassCard` with 1dp specular top highlights, frosted recessed `OjasGlassTextField`, spring-animated `OjasGlassButton`, `OjasLiquidSwitch`, `OjasSegmentedPill`, floating 5-tab frosted pill bar).
-- **Hybrid Offline + Online Architecture (Zero Clerk, Zero `sanctuary`):**
-  - **Offline-First Local Storage:** All structured records live in app-private **Room SQLite (`ojas_local.db`)**. User photos (**Moments**) save as **separate compressed `.jpg` files** inside app-private `filesDir/moments/` via Android's zero-permission **Photo Picker** (`PickVisualMedia`). Works 100% offline in Guest mode (*"Continue locally without an account"*).
-  - **Built-From-Scratch Login, Register & Cloud Sync:** Custom frosted Login & Register screens backed by native Supabase Auth (`/auth/v1/signup`, `/auth/v1/token`, `/auth/v1/logout`), Android Keystore **AES-256-GCM** `EncryptedSharedPreferences` (`AuthSessionStore`), an isolated **`ojas` Postgres schema** (`ojas.profiles`, `ojas.user_snapshots`, atomic compare-and-swap `ojas.upsert_snapshot_if_match` RPC with conflict detection), and private per-user **`ojas-moments`** Storage bucket.
-- **7 Full-Surface Liquid Glass Themes + Solid Paper Toggle:** `Pearl (Light)`, `Twilight (Dark)`, `Meadow`, `Monsoon`, `Sandalwood`, `Lotus`, and `Matcha Night` with dynamic edge-to-edge system bars.
-- **All 10 Mobile-First Spaces + Custom Auth Gate:**
-  - **Auth:** Frosted Login & Register + email confirmation screen + instant offline Guest mode.
-  - **Today:** Breathing 4-stone Cairn hero, Monday-first week strip, Priority Tiers (`Top 3` · `Also Today` · `From Before`), Day Schedule, Focus Timer, animated Water Glass, Mood & Energy, Habits, Reminders, and **Three Good Things** evening check-in.
-  - **Calendar:** `Month | Week | Year | Sheet` views (Monday-first grid, swipeable week strip, 12-month Year overview, Morning Plan Sheet).
-  - **Care:** Morning / Night / Hair routines + Products & Medicine shelf (expiry, dose logging, `+30` refill).
-  - **Money (`₹ INR`):** `Overview | Bills` — `₹` left this month, cashflow pace bar, 7-category split, editable savings target, emergency runway, W1–W5 weekly spend rhythm bars, recurring monthly bills checklist, no-spend streak, and quick expense/saving logger.
-  - **Wellness:** Interactive **8-Axis Life Balance Wheel** (`Growth, Health, Mind, Work, Money, People, Home, Adventure`), historical comparison, **Guided Life Audit → Top 3** converter, and Sleep logger.
-  - **Notebook:** **Future-Self Letters** (sealed until unlock date + *"Break the seal"*), separate-file **Photo Moments** (synced to private `ojas-moments` bucket when signed in), **Wishes**, and pinned **Notes**.
-  - **Groceries & Pantry:** Shopping/Pantry tabs with smart Indian shelf-life defaults (`Milk +3d`, `Paneer +5d`, `Greens +4d`).
-  - **Growth & Trips:** 16-week rhythm heatmap, Personal Bests, and Multi-Trip Planner with packing checklist & streak freeze.
-  - **Unwind:** Interactive touch **Zen Ripple Pond**, Gratitude Jar, and Prompt Roulette.
-  - **Settings:** Account & Cloud Sync (Sync Now, Pull Cloud, Conflict Resolution, Sign Out), 7 Themes + Frost/Paper toggle, Native Android Notification channels + editable Quiet Hours + Test Alert, Haptics, and safe CSV export.
+- **Pure Native Android + 64-Icon iOS 26 Liquid Glass Pack:** Kotlin 2.0 + Jetpack Compose + custom multi-layer frosted surfaces (`OjasAmbientCanvas`, `LiquidGlassCard`, `OjasGlassTextField`, `OjasGlassButton`, `OjasLiquidSwitch`, `OjasSegmentedPill`) + 64 sculpted vector icons ([OjasIconPack.kt](app/src/main/java/app/ojas/planner/ui/components/OjasIconPack.kt)).
+- **Day & Night Appearance + Living IST Backdrop:** Two clean themes — **Day (Pearl Frost)** and **Night (Twilight Frost)** — plus an animated IST time-reactive **Living Atmosphere Hero** (`Auto IST`, `Sunrise`, `Clear Sky`, `Golden Dusk`, `Starlight`, `Aurora`) with Small Wins & Level badges and 4 live tracker tiles.
+- **Hybrid Offline + Automatic Cloud Sync (Isolated `ojas` Schema):**
+  - **Offline-First Local Storage:** Lossless Room SQLite (`ojas_local.db`, schema v2) + separate compressed `.jpg` photos in private `filesDir/moments/`.
+  - **Auto-Sync Cloud & Finora KPIs:** Built-from-scratch Login & Register backed by native Supabase Auth, Android Keystore AES-256-GCM encrypted sessions, automatic debounced background sync (`ojas.user_snapshots` + `ojas-moments` bucket), and read-only Finora KPI aggregation (`ojas.get_finora_kpis(p_range)`).
+- **10 Complete Mobile-First Spaces:**
+  - **Today:** Living IST animated backdrop hero, realistic dual-wave Liquid Glass water carafe, Priority Tiers, Day Schedule (native TimePicker), Bloom-enhanced Habits (Mon–Sun dots, weekly %, Seed → Sprout → Budding → In Bloom stages), Focus Timer, Mood & Energy (live insight + note + 7-day sparkline), Reminders, and Three Good Things.
+  - **Calendar:** `Month | Week | Year | Sheet` views + full frosted **Event & Meeting Editor** (native DatePicker & Start/End TimePickers, All-Day toggle, category color tags, location/meeting link, repeat, reminder alerts, agenda notes, tap-to-edit).
+  - **Care:** Morning, Night, and Hair & Scalp routines (+ *"Pick one for me"* randomizer) + **Volume-Aware Shelf** (`ml`, `L`, `g`, `tablets`, `caps`, `drops`, `pcs`) with remaining liquid progress bar, smart per-use deduction (e.g. `−1.5 ml` from `50 ml` sunscreen), DatePicker expiry, and PAO tracking.
+  - **Money (`₹ INR`):** Focused 7-KPI Executive Dashboard (**Net Worth**, **Income**, **Total Expense**, **Savings**, **Assets**, **Liabilities**, **Credit Spends**) with live **Finora Sync** + `This Month | Last Month | 6M | 12M | All` filters and offline cache/fallback.
+  - **Fitness & Health:** Live Android hardware **Step Counter** (`Sensor.TYPE_STEP_COUNTER`) + weekly movement bar chart, **Gym** workout logger (`sets × reps × kg` & duration), **Food & Macros** logger (daily kcal/protein bars + 1-tap Indian & fitness presets), and **Sleep** logger with visible saved 7-day history.
+  - **Groceries & Pantry:** Category selector with Liquid Glass icons, custom **Expiry DatePicker + quick presets** for any product, category/expiring filters, and live expiry warning badges.
+  - **Growth & Trips:** Annual Goals progress ring, measurable goals with `+ / −` progress controls, multi-pillar consistency heatmap, and **Trips** with countdown & interactive packing checkboxes.
+  - **Notebook:** Sealed Future-Self Letters (DatePicker unlock + *"Break the seal"*), Photo Moments (`All / Favorites` filter), Wishes, and pinned Notes.
+  - **Zen & Breathe:** Interactive guided breathing studio (`4-7-8 Calm`, `4-4-4-4 Box`, `5-5 Focus`) with animated blooming orb, multi-ripple Zen Water Pond, Gratitude Jar, and Prompt Dice.
+  - **Settings:** Account & Auto-Sync status, Day & Night theme cards, Profile, Android Notifications + editable Quiet Hours + test alert, haptics, and formula-safe CSV export.
 
-## Cloud Database Setup (Isolated `ojas` Schema)
+## Cloud Database & Finora Sync Setup (Supabase SQL Editor)
 
-The app works offline immediately without any server setup. To enable online Login, Register & multi-device Cloud Sync on your Supabase project:
+Offline mode works immediately on install. To activate cloud sync + live Finora KPIs:
 
-1. **Apply the isolated SQL migration** in **Supabase Dashboard → SQL Editor**:
-   Run [`supabase/migrations/20261226000000_init_ojas.sql`](supabase/migrations/20261226000000_init_ojas.sql). This creates only the isolated `ojas` schema (`ojas.profiles`, `ojas.user_snapshots`, `ojas.upsert_snapshot_if_match`) and private `ojas-moments` bucket with strict forced RLS.
-2. **Expose the `ojas` schema** in **Supabase Dashboard → Settings → Integrations → Data API → Exposed schemas**:
-   Add `ojas` to the list of exposed schemas and save.
-3. **Configure untracked `local.properties`** in the repo root (gitignored):
-   ```properties
-   sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
-   OJAS_SUPABASE_URL=https://<your-project>.supabase.co
-   OJAS_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
-   ```
+1. Run [`supabase/migrations/20261226000000_init_ojas.sql`](supabase/migrations/20261226000000_init_ojas.sql) in **Supabase SQL Editor**.
+2. Run [`supabase/migrations/20261226183000_ojas_v2_upgrades.sql`](supabase/migrations/20261226183000_ojas_v2_upgrades.sql) in **Supabase SQL Editor** (adds `ojas.get_finora_kpis(p_range)` for Finora sync).
+3. Ensure `ojas` is added to **Supabase Dashboard → Settings → Integrations → Data API → Exposed schemas**.
 
-## Security Boundaries (OWASP MASVS v2.1.0 Aligned)
+## Build, Test & Release APK
 
-- **At-Rest Protection:** `android:allowBackup="false"`, `android:fullBackupContent="false"`, and `android:usesCleartextTraffic="false"` in `AndroidManifest.xml`. JWT & refresh tokens stored exclusively in Android Keystore AES-256-GCM `EncryptedSharedPreferences` (fail-closed reset on keyset corruption — never falls back to plaintext `SharedPreferences`).
-- **Least-Privilege Permissions:** Only `INTERNET`, `POST_NOTIFICATIONS` (Android 13+ 3-state runtime flow), and `VIBRATE`. Zero broad storage or location permissions.
-- **Database & Storage Isolation:** Forced Row-Level Security (`TO authenticated`, `(SELECT auth.uid())`) on every `ojas.*` table and `storage.objects` folder for `ojas-moments`; `SECURITY INVOKER` + `SET search_path = ''` atomic compare-and-swap RPC with 2 MB JSONB size bound.
-- **Input & File Hardening:** Strict UUID + relative filename validation (`IndianFormat.sanitizeRelativeFileName`), canonical path containment in `LocalImageStore`, HTTPS-only enforcement in `OjasCloudClient`, and spreadsheet formula neutralization (`IndianFormat.neutralizeCsvCell`, OWASP CWE-1236) on CSV export.
-
-## Build, Test & Install APK
-
-Requires **JDK 17** and Android SDK (`ANDROID_HOME` / `local.properties`).
+Requires **JDK 17** and Android SDK (`local.properties` gitignored):
 
 ```powershell
-# Run Kotlin unit tests
-.\gradlew.bat testDebugUnitTest
-
-# Build installable Android Debug APK
-.\gradlew.bat assembleDebug
+# Run release unit tests & build R8-optimized signed production APK
+.\gradlew.bat testReleaseUnitTest assembleRelease
 ```
 
-Generated APK: `app/build/outputs/apk/debug/app-debug.apk`
+Signed Production APK: `app/build/outputs/apk/release/app-release.apk`

@@ -1,11 +1,11 @@
 package app.ojas.planner.ui.screens
 
+import android.app.DatePickerDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,7 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -57,15 +61,15 @@ private enum class NotebookSection { LETTERS, MOMENTS, WISHES, NOTES }
 @Composable
 fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
     val c = LocalOjasColors.current
+    val context = LocalContext.current
     var section by remember { mutableStateOf(NotebookSection.LETTERS) }
 
-    // Letter composer
     var letterTitle by remember { mutableStateOf("") }
     var letterBody by remember { mutableStateOf("") }
     var unlockDate by remember { mutableStateOf(LocalDate.now().plusDays(30).toString()) }
 
-    // Moments composer (uses Android zero-permission Photo Picker + separate local JPEG files!)
     var momentCaption by remember { mutableStateOf("") }
+    var onlyFavoriteMoments by remember { mutableStateOf(false) }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             vm.addPhotoMoment(momentCaption.ifBlank { "Quiet moment" }, uri)
@@ -73,7 +77,6 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
         }
     }
 
-    // Wishes & Notes
     var wishDraft by remember { mutableStateOf("") }
     var noteTitle by remember { mutableStateOf("") }
     var noteBody by remember { mutableStateOf("") }
@@ -88,7 +91,7 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
         item {
             Column {
                 Text("Notebook", fontFamily = FontFamily.Serif, fontSize = 30.sp, fontWeight = FontWeight.Medium, color = c.ink)
-                Text("Sealed letters, separate-file photo moments, wishes & notes", fontSize = 12.sp, color = c.inkMuted)
+                Text("Sealed letters, photo moments, wishes & notes", fontSize = 12.sp, color = c.inkMuted)
             }
         }
 
@@ -119,9 +122,17 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
                         }
                         Spacer(Modifier.height(8.dp))
                         OjasGlassTextField(value = letterTitle, onValueChange = { letterTitle = it }, placeholder = "e.g. Me, at the end of 2027")
-                        Spacer(Modifier.height(6.dp))
-                        OjasGlassTextField(value = unlockDate, onValueChange = { unlockDate = it.take(10) }, placeholder = "Unlock YYYY-MM-DD")
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("Unlock date", fontSize = 12.sp, color = c.inkMuted)
+                            SmallPillButton("Unlocks ${IndianFormat.formatDdMmYyyy(unlockDate)}", highlighted = false) {
+                                val d = IndianFormat.parseIso(unlockDate) ?: LocalDate.now().plusDays(30)
+                                DatePickerDialog(context, { _, y, m, day ->
+                                    unlockDate = LocalDate.of(y, m + 1, day).toString()
+                                }, d.year, d.monthValue - 1, d.dayOfMonth).show()
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
                         OjasGlassTextField(value = letterBody, onValueChange = { letterBody = it }, placeholder = "Write to your future self…", singleLine = false, minLines = 3)
                         Spacer(Modifier.height(10.dp))
                         OjasGlassButton(
@@ -197,7 +208,7 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
                             OjasLiquidIcon(icon = OjasIcon.PHOTO_MOMENTS, size = 26.dp)
                             Column {
                                 Text("Capture a photo moment", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
-                                Text("Images save as separate private JPEG files — zero storage permission needed.", fontSize = 11.sp, color = c.inkMuted)
+                                Text("Private memory wall synced with your account.", fontSize = 11.sp, color = c.inkMuted)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
@@ -215,12 +226,22 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
                         ) {
                             OjasLiquidIcon(icon = OjasIcon.PHOTO_MOMENTS, size = 20.dp)
                             Spacer(Modifier.width(6.dp))
-                            Text("Pick photo & save locally", color = c.onAccent, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Pick photo & save", color = c.onAccent, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
 
-                state.moments.forEach { m ->
+                // Bloom All / Favorites Filter
+                item {
+                    val favCount = state.moments.count { it.favorite }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SmallPillButton("All (${state.moments.size})", highlighted = !onlyFavoriteMoments) { onlyFavoriteMoments = false }
+                        SmallPillButton("Favorites ($favCount)", highlighted = onlyFavoriteMoments) { onlyFavoriteMoments = true }
+                    }
+                }
+
+                val visibleMoments = if (onlyFavoriteMoments) state.moments.filter { it.favorite } else state.moments
+                visibleMoments.forEach { m ->
                     item {
                         val imgFile = vm.resolveMomentFile(m.imageFileName)
                         LiquidGlassCard {
@@ -237,6 +258,13 @@ fun NotebookScreen(state: OjasUiState, vm: OjasViewModel) {
                                 Column(Modifier.weight(1f)) {
                                     Text(m.caption, fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = 14.sp, color = c.ink)
                                     Text(IndianFormat.formatDdMmYyyy(m.date), fontSize = 11.sp, color = c.inkMuted)
+                                }
+                                IconButton(onClick = { vm.toggleMomentFavorite(m) }) {
+                                    Icon(
+                                        imageVector = if (m.favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                        contentDescription = "Favorite",
+                                        tint = if (m.favorite) Color(0xFFE63935) else c.inkMuted,
+                                    )
                                 }
                                 IconButton(onClick = { vm.deleteMoment(m) }) {
                                     Icon(Icons.Rounded.DeleteOutline, "Delete", tint = c.inkMuted)

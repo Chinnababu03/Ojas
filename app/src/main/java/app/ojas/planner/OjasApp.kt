@@ -24,6 +24,7 @@ class OjasApp : Application() {
     override fun onCreate() {
         super.onCreate()
         database = Room.databaseBuilder(this, OjasDatabase::class.java, "ojas_local.db")
+            .addMigrations(OjasDatabase.MIGRATION_1_2)
             .fallbackToDestructiveMigration()
             .build()
         imageStore = LocalImageStore(this)

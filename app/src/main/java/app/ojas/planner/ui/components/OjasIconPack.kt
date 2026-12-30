@@ -541,9 +541,11 @@ internal object OjasIconRegistry {
             LgLayer.CircleShape(24.0f, 33.5f, 2.2f, LgStyle(LgPaint.WHITE, 0.8f, null, 1.0f, 0f, false, false, false))
         ),
         OjasIcon.HAIR_SCALP to listOf(
-            LgLayer.PathShape("M24 8C24 8 13 18.5 13 27.5C13 33.8 17.9 39 24 39C30.1 39 35 33.8 35 27.5C35 18.5 24 8 24 8Z", LgStyle(LgPaint.GREEN, 1.0f, null, 1.0f, 0f, false, false, false), null),
-            LgLayer.PathShape("M24 12.5C24 12.5 15.5 21 15.5 27.8C15.5 32.8 19.3 36.8 24 36.8C28.7 36.8 32.5 32.8 32.5 27.8C32.5 21 24 12.5 24 12.5Z", LgStyle(LgPaint.GLASS_SOFT, 1.0f, LgPaint.GLASS_RIM, 1.0f, 0.9f, false, false, false), null),
-            LgLayer.PathShape("M24 16V35M24 24L29 20M24 28.5L19 24.5", LgStyle(null, 1.0f, LgPaint.WHITE, 0.9f, 2.0f, false, true, false), null)
+            // Sculpted Hair Comb spine + glossy teeth + golden silk-wave drop
+            LgLayer.RectShape(8.0f, 11.0f, 32.0f, 9.5f, 4.75f, LgStyle(LgPaint.CARE, 1.0f, LgPaint.GLASS_RIM, 0.85f, 1.0f, true, false, false)),
+            LgLayer.EllipseShape(18.0f, 14.0f, 7.0f, 1.8f, LgStyle(LgPaint.SHINE, 0.9f, null, 1.0f, 0f, false, false, false), null),
+            LgLayer.PathShape("M12 20.5V34M17 20.5V35.5M22 20.5V36M27 20.5V35.5M32 20.5V34M36 20.5V31.5", LgStyle(null, 1.0f, LgPaint.CARE, 1.0f, 2.7f, false, true, false), null),
+            LgLayer.PathShape("M35 28C35 28 30 33.4 30 36.6C30 39.4 32.2 41.5 35 41.5C37.8 41.5 40 39.4 40 36.6C40 33.4 35 28 35 28Z", LgStyle(LgPaint.SUN, 1.0f, LgPaint.GLASS_RIM, 0.9f, 0.9f, true, false, false), null)
         ),
         OjasIcon.MEDICINE_PILL to listOf(
             LgLayer.Group(rotate = LgRotate(-42.0f, 24.0f, 24.0f), children = listOf(
@@ -714,15 +716,14 @@ internal object OjasIconRegistry {
             LgLayer.CircleShape(30.5f, 30.5f, 2.6f, LgStyle(LgPaint.LAVENDER, 1.0f, null, 1.0f, 0f, false, false, false))
         ),
         OjasIcon.PEARL_LIGHT to listOf(
-            LgLayer.CircleShape(24.0f, 24.0f, 10.5f, LgStyle(LgPaint.SUN, 1.0f, null, 1.0f, 0f, false, false, false)),
-            LgLayer.CircleShape(24.0f, 24.0f, 8.5f, LgStyle(LgPaint.GLASS_SOFT, 1.0f, LgPaint.GLASS_RIM, 1.0f, 0.9f, false, false, false)),
-            LgLayer.PathShape("M24 6V10M24 38V42M6 24H10M38 24H42M11.3 11.3L14.1 14.1M33.9 33.9L36.7 36.7M36.7 11.3L33.9 14.1M14.1 33.9L11.3 36.7", LgStyle(null, 1.0f, LgPaint.SUN, 1.0f, 2.6f, false, true, false), null)
+            LgLayer.CircleShape(24.0f, 24.0f, 10.5f, LgStyle(LgPaint.SUN, 1.0f, LgPaint.GLASS_RIM, 0.9f, 1.0f, true, false, false)),
+            LgLayer.EllipseShape(21.0f, 20.5f, 4.2f, 2.2f, LgStyle(LgPaint.SHINE, 0.95f, null, 1.0f, 0f, false, false, false), LgRotate(-25.0f, 21.0f, 20.5f)),
+            LgLayer.PathShape("M24 5.5V10M24 38V42.5M5.5 24H10M38 24H42.5M10.9 10.9L14.1 14.1M33.9 33.9L37.1 37.1M37.1 10.9L33.9 14.1M14.1 33.9L10.9 37.1", LgStyle(null, 1.0f, LgPaint.SUN, 1.0f, 2.8f, false, true, false), null)
         ),
         OjasIcon.TWILIGHT_DARK to listOf(
-            LgLayer.CircleShape(24.0f, 24.0f, 16.5f, LgStyle(LgPaint.LAVENDER, 0.28f, null, 1.0f, 0f, false, false, false)),
-            LgLayer.PathShape("M28 10C20.3 11.2 14.5 17.8 14.5 25.8C14.5 34.4 21.5 39.5 29.5 38.5C33.2 38 36.4 36.2 38.5 33.5C33.2 34.8 27.6 32.2 25 27.2C22.2 21.8 23.6 14.8 28 10Z", LgStyle(LgPaint.LAVENDER, 1.0f, null, 1.0f, 0f, false, false, false), null),
-            LgLayer.CircleShape(24.0f, 24.0f, 16.5f, LgStyle(LgPaint.GLASS_SOFT, 1.0f, LgPaint.GLASS_RIM, 1.0f, 0.9f, true, false, false)),
-            LgLayer.CircleShape(33.0f, 16.0f, 2.0f, LgStyle(LgPaint.SUN, 1.0f, null, 1.0f, 0f, false, false, false))
+            LgLayer.PathShape("M28.5 8.5C19.6 9.8 12.8 17.4 12.8 26.2C12.8 35.6 20.5 41.4 29.8 40.2C33.8 39.7 37.2 37.7 39.5 34.8C33.6 36.2 27.6 33.2 24.8 27.6C21.8 21.6 23.4 13.8 28.5 8.5Z", LgStyle(LgPaint.LAVENDER, 1.0f, LgPaint.GLASS_RIM, 0.85f, 1.1f, true, false, false), null),
+            LgLayer.PathShape("M33.5 10.5L35.1 14.7L39.3 16.3L35.1 17.9L33.5 22.1L31.9 17.9L27.7 16.3L31.9 14.7L33.5 10.5Z", LgStyle(LgPaint.SUN, 1.0f, null, 1.0f, 0f, false, false, false), null),
+            LgLayer.CircleShape(38.2f, 24.2f, 1.8f, LgStyle(LgPaint.SUN, 0.9f, null, 1.0f, 0f, false, false, false))
         ),
         OjasIcon.SEVEN_THEMES to listOf(
             LgLayer.PathShape("M24 8C15.2 8 8 15.2 8 24C8 32.8 15.2 40 24 40C26.5 40 28.2 38.2 28.2 36C28.2 34.9 27.8 33.9 27.1 33.2C26.5 32.5 26.2 31.6 26.2 30.7C26.2 28.6 27.9 27 30 27H33.5C37.1 27 40 24.1 40 20.5C40 13.6 32.8 8 24 8Z", LgStyle(LgPaint.GLASS, 1.0f, LgPaint.GLASS_RIM, 1.0f, 1.15f, true, false, false), null),

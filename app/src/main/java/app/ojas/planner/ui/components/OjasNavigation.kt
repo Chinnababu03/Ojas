@@ -1,11 +1,14 @@
 package app.ojas.planner.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,6 +24,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,6 +50,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
@@ -83,6 +89,9 @@ fun OjasRootShell(
 ) {
     val c = LocalOjasColors.current
     val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val imeOpen = WindowInsets.ime.getBottom(density) > 0
+
     var activeRoute by rememberSaveable { mutableStateOf(OjasDestination.TODAY) }
     var moreOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -117,16 +126,22 @@ fun OjasRootShell(
                 )
             },
             bottomBar = {
-                OjasFloatingTabBar(
-                    activeRoute = activeRoute,
-                    onSelect = ::navigate,
-                    onOpenMore = {
-                        if (state.settings.hapticsEnabled) {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
-                        moreOpen = true
-                    },
-                )
+                AnimatedVisibility(
+                    visible = !imeOpen,
+                    enter = fadeIn() + slideInVertically { it / 2 },
+                    exit = fadeOut() + slideOutVertically { it / 2 },
+                ) {
+                    OjasFloatingTabBar(
+                        activeRoute = activeRoute,
+                        onSelect = ::navigate,
+                        onOpenMore = {
+                            if (state.settings.hapticsEnabled) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            moreOpen = true
+                        },
+                    )
+                }
             },
         ) { innerPadding ->
             AnimatedContent(
@@ -134,7 +149,8 @@ fun OjasRootShell(
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = innerPadding.calculateTopPadding()),
+                    .padding(top = innerPadding.calculateTopPadding())
+                    .imePadding(),
                 label = "routeTransition",
             ) { route ->
                 when (route) {
@@ -238,7 +254,7 @@ private fun OjasTopBar(
                 OjasLiquidIcon(
                     icon = syncIcon,
                     size = 20.dp,
-                    alpha = if (signedIn) 1f else 0.7f,
+                    alpha = if (signedIn) 1f else 0.72f,
                 )
                 Text(syncLabel, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
             }
@@ -348,7 +364,7 @@ private fun TabItem(
         OjasLiquidIcon(
             icon = icon,
             size = 24.dp,
-            alpha = if (active) 1f else 0.72f,
+            alpha = if (active) 1f else 0.74f,
             modifier = Modifier.scale(scale),
         )
         Text(
@@ -364,12 +380,12 @@ private fun TabItem(
 private fun MoreHubGrid(onPick: (OjasDestination) -> Unit) {
     val c = LocalOjasColors.current
     val items = listOf(
-        Triple(OjasDestination.WELLNESS, "Wellness" to "8-axis wheel, sleep & audit", OjasIcon.LIFE_BALANCE),
+        Triple(OjasDestination.WELLNESS, "Fitness & Health" to "Steps, gym, food & sleep", OjasIcon.LIFE_BALANCE),
         Triple(OjasDestination.NOTEBOOK, "Notebook" to "Letters, moments, wishes & notes", OjasIcon.SEALED_LETTER),
-        Triple(OjasDestination.GROCERIES, "Groceries" to "Shopping, pantry & expiry", OjasIcon.SHOPPING_BASKET),
-        Triple(OjasDestination.GROWTH, "Growth & Trips" to "Rhythm heatmap & journeys", OjasIcon.CALM_FOREST),
-        Triple(OjasDestination.UNWIND, "Unwind" to "Zen pond, jar & mood weather", OjasIcon.ZEN_RIPPLE_POND),
-        Triple(OjasDestination.SETTINGS, "Settings" to "7 themes, sync & Android alerts", OjasIcon.SETTINGS),
+        Triple(OjasDestination.GROCERIES, "Groceries" to "Categories, pantry & expiry", OjasIcon.SHOPPING_BASKET),
+        Triple(OjasDestination.GROWTH, "Growth & Trips" to "Goals, rhythm & packing", OjasIcon.CALM_FOREST),
+        Triple(OjasDestination.UNWIND, "Zen & Breathe" to "4-7-8 breath, pond & gratitude", OjasIcon.ZEN_RIPPLE_POND),
+        Triple(OjasDestination.SETTINGS, "Settings" to "Day/Night theme, sync & alerts", OjasIcon.SETTINGS),
     )
 
     Column(

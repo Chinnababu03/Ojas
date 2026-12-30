@@ -1,6 +1,7 @@
 package app.ojas.planner.ui.screens
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -15,19 +16,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -43,7 +49,16 @@ import app.ojas.planner.ui.state.OjasUiState
 import app.ojas.planner.ui.state.OjasViewModel
 import app.ojas.planner.ui.theme.LiquidGlassCard
 import app.ojas.planner.ui.theme.LocalOjasColors
-import kotlinx.coroutines.launch
+import app.ojas.planner.ui.theme.OjasGlassButton
+import kotlinx.coroutines.delay
+
+private enum class BreathPattern(val label: String, val inhale: Int, val hold1: Int, val exhale: Int, val hold2: Int) {
+    CALM_478("4-7-8 Calm", 4, 7, 8, 0),
+    BOX_4444("4-4-4-4 Box", 4, 4, 4, 4),
+    FOCUS_55("5-5 Focus", 5, 0, 5, 0),
+}
+
+private data class WaterRipple(val origin: Offset, val createdAtMs: Long)
 
 private val PROMPTS = listOf(
     "What small boundary protected your peace this week?",
@@ -54,13 +69,71 @@ private val PROMPTS = listOf(
 )
 
 @Composable
-fun UnwindScreen(state: OjasUiState, @Suppress("UNUSED_PARAMETER") vm: OjasViewModel) {
+fun UnwindScreen(state: OjasUiState, vm: OjasViewModel) {
     val c = LocalOjasColors.current
     val haptics = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
 
-    var tapOrigin by remember { mutableStateOf(Offset.Zero) }
-    val rippleProgress = remember { Animatable(1f) }
+    // Interactive Guided Breathing State
+    var pattern by remember { mutableStateOf(BreathPattern.CALM_478) }
+    var running by remember { mutableStateOf(false) }
+    var phaseLabel by remember { mutableStateOf("Ready to breathe") }
+    var secondsLeft by remember { mutableIntStateOf(pattern.inhale) }
+    var targetScale by remember { mutableStateOf(0.45f) }
+    var completedCycles by remember { mutableIntStateOf(0) }
+
+    val orbScale by animateFloatAsState(
+        targetValue = targetScale,
+        animationSpec = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+        label = "breathOrbScale",
+    )
+
+    LaunchedEffect(running, pattern) {
+        if (!running) {
+            phaseLabel = "Ready to breathe"
+            secondsLeft = pattern.inhale
+            targetScale = 0.45f
+            return@LaunchedEffect
+        }
+        val phases = buildList {
+            add(Triple("Inhale slowly", pattern.inhale, 1.0f))
+            if (pattern.hold1 > 0) add(Triple("Hold gently", pattern.hold1, 1.0f))
+            add(Triple("Exhale softly", pattern.exhale, 0.38f))
+            if (pattern.hold2 > 0) add(Triple("Rest empty", pattern.hold2, 0.38f))
+        }
+        var totalSeconds = 0
+        while (running) {
+            for ((label, dur, scale) in phases) {
+                if (!running) break
+                phaseLabel = label
+                targetScale = scale
+                if (state.settings.hapticsEnabled) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                }
+                for (sec in dur downTo 1) {
+                    if (!running) break
+                    secondsLeft = sec
+                    delay(1000)
+                    totalSeconds += 1
+                    if (totalSeconds % 60 == 0) {
+                        vm.addZenMinutes(state.todayIso, 1)
+                    }
+                }
+            }
+            if (running) completedCycles += 1
+        }
+    }
+
+    // Multi-Ripple Interactive Zen Water Pond
+    val ripples = remember { mutableStateListOf<WaterRipple>() }
+    var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(ripples.size) {
+        while (ripples.isNotEmpty()) {
+            nowMs = System.currentTimeMillis()
+            ripples.removeAll { nowMs - it.createdAtMs > 1600L }
+            delay(16L)
+        }
+    }
+
     var activePrompt by remember { mutableStateOf(PROMPTS.first()) }
     var jarPick by remember { mutableStateOf<String?>(null) }
 
@@ -75,67 +148,151 @@ fun UnwindScreen(state: OjasUiState, @Suppress("UNUSED_PARAMETER") vm: OjasViewM
     ) {
         item {
             Column {
-                Text("Unwind", fontFamily = FontFamily.Serif, fontSize = 30.sp, fontWeight = FontWeight.Medium, color = c.ink)
-                Text("30-second sanctuary · Zen ripple pond & reflection", fontSize = 12.sp, color = c.inkMuted)
+                Text("Zen & Breathe", fontFamily = FontFamily.Serif, fontSize = 30.sp, fontWeight = FontWeight.Medium, color = c.ink)
+                Text("Guided breathing, ripple pond & gratitude · ${state.activeCheckIn.zenMinutes}m today", fontSize = 12.sp, color = c.inkMuted)
             }
         }
 
-        // Interactive Touch Zen Ripple Pond
+        // 1. REAL GUIDED BREATHING LOTUS STUDIO
+        item {
+            LiquidGlassCard {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OjasLiquidIcon(icon = OjasIcon.BREATH_ORB, size = 24.dp)
+                        Text("Guided Breathing", fontFamily = FontFamily.Serif, fontSize = 19.sp, color = c.ink)
+                    }
+                    if (completedCycles > 0) {
+                        Text("$completedCycles cycles", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = c.successFg)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    BreathPattern.entries.forEach { p ->
+                        SmallPillButton(p.label, highlighted = pattern == p) {
+                            pattern = p
+                            if (!running) secondsLeft = p.inhale
+                        }
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+
+                // Blooming Liquid Glass Breath Orb
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(190.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Canvas(modifier = Modifier.size(180.dp)) {
+                        val cx = size.width / 2f
+                        val cy = size.height / 2f
+                        val maxR = size.minDimension * 0.48f
+                        val curR = maxR * orbScale
+
+                        // Outer calm halo
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                listOf(c.accent.copy(alpha = 0.28f), Color.Transparent),
+                                center = Offset(cx, cy),
+                                radius = maxR,
+                            ),
+                            radius = maxR,
+                            center = Offset(cx, cy),
+                        )
+                        // Expanding glass orb
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                listOf(Color(0xBB7CEBF8), c.accent.copy(alpha = 0.72f)),
+                                center = Offset(cx, cy),
+                                radius = curR.coerceAtLeast(18f),
+                            ),
+                            radius = curR.coerceAtLeast(18f),
+                            center = Offset(cx, cy),
+                        )
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.75f),
+                            radius = curR.coerceAtLeast(18f),
+                            center = Offset(cx, cy),
+                            style = Stroke(width = 2.5f),
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = if (running) "${secondsLeft}s" else pattern.label.substringBefore(" "),
+                            fontFamily = FontFamily.Serif,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = c.ink,
+                        )
+                        Text(phaseLabel, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+                OjasGlassButton(
+                    onClick = { running = !running },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        if (running) "Stop Session" else "Start Guided Breathing",
+                        color = c.onAccent,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+
+        // 2. INTERACTIVE MULTI-RIPPLE ZEN WATER POND
         item {
             LiquidGlassCard(contentPadding = PaddingValues(14.dp)) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(210.dp)
+                        .height(185.dp)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(c.insetWell)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color(0x33229BB0),
+                                    c.insetWell,
+                                ),
+                            ),
+                        )
                         .pointerInput(Unit) {
                             detectTapGestures { pos ->
-                                tapOrigin = pos
                                 if (state.settings.hapticsEnabled) {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 }
-                                scope.launch {
-                                    rippleProgress.snapTo(0f)
-                                    rippleProgress.animateTo(1f, tween(durationMillis = 1200))
-                                }
+                                nowMs = System.currentTimeMillis()
+                                ripples.add(WaterRipple(pos, nowMs))
                             }
                         },
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
-                        val center = if (tapOrigin == Offset.Zero) Offset(size.width / 2f, size.height / 2f) else tapOrigin
-                        val p = rippleProgress.value
-                        if (p < 1f) {
-                            listOf(1f, 0.7f, 0.45f).forEach { mult ->
+                        ripples.forEach { r ->
+                            val age = ((nowMs - r.createdAtMs).coerceAtLeast(0L) / 1600f).coerceIn(0f, 1f)
+                            val alpha = (1f - age)
+                            listOf(1.0f, 0.72f, 0.45f).forEachIndexed { idx, mult ->
                                 drawCircle(
-                                    color = c.accent.copy(alpha = (1f - p) * 0.55f),
-                                    radius = (p * size.minDimension * 0.65f) * mult,
-                                    center = center,
-                                    style = Stroke(width = 3f),
-                                )
-                            }
-                        } else {
-                            listOf(42f, 74f, 108f).forEach { r ->
-                                drawCircle(
-                                    color = c.accent.copy(alpha = 0.16f),
-                                    radius = r,
-                                    center = Offset(size.width / 2f, size.height / 2f),
-                                    style = Stroke(width = 2f),
+                                    color = if (idx == 0) Color(0xFF38BDF8).copy(alpha = alpha * 0.78f) else c.accent.copy(alpha = alpha * 0.55f),
+                                    radius = (age * size.minDimension * 0.85f) * mult,
+                                    center = r.origin,
+                                    style = Stroke(width = (3.5f - idx * 0.8f).coerceAtLeast(1f)),
                                 )
                             }
                         }
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        OjasLiquidIcon(icon = OjasIcon.ZEN_RIPPLE_POND, size = 38.dp)
+                        OjasLiquidIcon(icon = OjasIcon.ZEN_RIPPLE_POND, size = 36.dp)
                         Spacer(Modifier.height(4.dp))
                         Text("Zen Ripple Pond", fontFamily = FontFamily.Serif, fontSize = 18.sp, color = c.ink)
-                        Text("Tap anywhere on the water to breathe & ripple", fontSize = 11.sp, color = c.inkMuted)
+                        Text("Tap anywhere on the water to create glowing ripples", fontSize = 11.sp, color = c.inkMuted)
                     }
                 }
             }
         }
 
+        // 3. GRATITUDE JAR & PROMPT DICE
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LiquidGlassCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
@@ -157,6 +314,7 @@ fun UnwindScreen(state: OjasUiState, @Suppress("UNUSED_PARAMETER") vm: OjasViewM
                     Text("Gentle daily prompt", fontSize = 11.sp, color = c.inkMuted)
                     Spacer(Modifier.height(8.dp))
                     SmallPillButton("Spin prompt", highlighted = false) {
+                        jarPick = null
                         activePrompt = PROMPTS.random()
                     }
                 }
@@ -165,7 +323,7 @@ fun UnwindScreen(state: OjasUiState, @Suppress("UNUSED_PARAMETER") vm: OjasViewM
 
         item {
             LiquidGlassCard {
-                Text("Quiet prompt", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = c.accent)
+                Text(if (jarPick != null) "From your gratitude jar" else "Quiet prompt", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = c.accent)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "“${jarPick ?: activePrompt}”",
